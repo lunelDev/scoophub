@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: scoophub-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/scoophub
+    username: scoophub
+    password: scoophub_pw
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  jwt:
+    secret: "dev-only-please-change-this-secret-to-at-least-32-bytes-long-123456"
+    access-token-exp-minutes: 15
+    refresh-token-exp-days: 14
+    refresh-cookie-name: "refresh_token"
