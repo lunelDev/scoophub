@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet, apiPost, setOnUnauthorized } from "@/lib/api";
 import { AuthContext } from "./auth-context";
 
 export function AuthProvider({ children }) {
@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
     try {
       const data = await apiGet("/auth/me"); // 자동 토큰
       setUser(data.user);
-    } catch (e) {
+    } catch {
       localStorage.removeItem("accessToken");
       setToken(null);
       setUser(null);
@@ -44,6 +44,17 @@ export function AuthProvider({ children }) {
     setUser(null);
     setLoading(false);
   }
+
+  // access token 갱신(refresh)까지 실패하면 api 레이어가 이 콜백으로 로그아웃 처리
+  useEffect(() => {
+    setOnUnauthorized(() => {
+      localStorage.removeItem("accessToken");
+      setToken(null);
+      setUser(null);
+      setLoading(false);
+    });
+    return () => setOnUnauthorized(null);
+  }, []);
 
   useEffect(() => {
     if (token) refreshMe();
