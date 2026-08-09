@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: scoophub-db
+    environment:
+      POSTGRES_DB: scoophub
+      POSTGRES_USER: scoophub
+      POSTGRES_PASSWORD: scoophub_pw
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scoophub -d scoophub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: scoophub-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/scoophub
+      DB_USERNAME: scoophub
+      DB_PASSWORD: scoophub_pw
+      # 운영에서는 반드시 교체할 것 (최소 32바이트)
+      JWT_SECRET: dev-only-please-change-this-secret-to-at-least-32-bytes-long-123456
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
