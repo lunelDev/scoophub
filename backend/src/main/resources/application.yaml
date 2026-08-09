@@ -6,9 +6,9 @@ spring:
     name: scoophub-backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/scoophub
-    username: scoophub
-    password: scoophub_pw
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/scoophub}
+    username: ${DB_USERNAME:scoophub}
+    password: ${DB_PASSWORD:scoophub_pw}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -28,8 +28,12 @@ logging:
     org.hibernate.SQL: debug
 
 app:
+  cors:
+    # 쉼표로 여러 오리진 지정 가능. 운영에서는 CORS_ALLOWED_ORIGINS 로 실제 도메인 주입
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   jwt:
-    secret: "dev-only-please-change-this-secret-to-at-least-32-bytes-long-123456"
-    access-token-exp-minutes: 15
-    refresh-token-exp-days: 14
-    refresh-cookie-name: "refresh_token"
+    # 운영 환경에서는 반드시 JWT_SECRET 환경변수로 주입할 것 (최소 32바이트)
+    secret: ${JWT_SECRET:dev-only-please-change-this-secret-to-at-least-32-bytes-long-123456}
+    access-token-exp-minutes: ${JWT_ACCESS_EXP_MINUTES:15}
+    refresh-token-exp-days: ${JWT_REFRESH_EXP_DAYS:14}
+    refresh-cookie-name: ${JWT_REFRESH_COOKIE_NAME:refresh_token}
